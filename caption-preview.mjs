@@ -1,4 +1,4 @@
-import {CaptionLayout} from './caption-layout.mjs?v=0.4.0';
+import {CaptionLayout} from './caption-layout.mjs?v=0.4.1';
 const $=id=>document.getElementById(id);
 const samples={
  short:['翻訳字幕は映像の内容を理解する助けになります。','Translated captions help viewers understand the video.'],
@@ -11,14 +11,14 @@ function measure(){
   const a=document.querySelector('.sample-frame').getBoundingClientRect();
   const b=$('captions').getBoundingClientRect();
   const overflow=$('captions').scrollHeight>$('captions').clientHeight+1;
-  $('measure').textContent='映像 '+Math.round(a.width)+' × '+Math.round(a.height)+' px / 字幕 '+Math.round(b.height)+' px / '+(a.bottom>b.top+1?'領域重複':'領域重複なし')+' / '+(overflow?'長文スクロールあり':'字幕の欠けなし');
+  $('measure').textContent='映像 '+Math.round(a.width)+' × '+Math.round(a.height)+' px / 字幕 '+Math.round(b.height)+' px / '+(a.bottom>b.top+1?'領域重複':'領域重複なし')+' / 英語 '+Math.round(100*parseFloat(getComputedStyle($('secondary-caption')).fontSize)/parseFloat(getComputedStyle($('primary-caption')).fontSize))+'% / '+(overflow?'長文スクロールあり':'字幕の欠けなし');
 }
 function refresh(){
   const [ja,en]=samples[$('cue').value];
   $('primary-caption').textContent=ja;
   $('secondary-caption').textContent=en;
   $('secondary-caption').hidden=!$('english').checked;
-  $('captions').className='secondary-small opacity-'+$('opacity').value;
+  $('captions').className='secondary-'+$('secondary-scale').value+' opacity-'+$('opacity').value;
   layout.request();requestAnimationFrame(()=>requestAnimationFrame(measure));
 }
 document.querySelectorAll('.controls input,.controls select').forEach(x=>x.addEventListener('change',refresh));

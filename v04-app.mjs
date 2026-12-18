@@ -1,9 +1,10 @@
-import {parseVideo,parseStart,parseSubtitles,makeIndex,cueTextAt,validateConfig,buildEmbedURL,resolveTracks} from './v04-subtitles.mjs?v=0.4.0';
-import {CaptionLayout} from './caption-layout.mjs?v=0.4.0';
-import {PresentationPlayback} from './playback.mjs?v=0.4.0';
+import {parseVideo,parseStart,parseSubtitles,makeIndex,cueTextAt,validateConfig,buildEmbedURL,resolveTracks} from './v04-subtitles.mjs?v=0.4.1';
+import {CaptionLayout} from './caption-layout.mjs?v=0.4.1';
+import {PresentationPlayback} from './playback.mjs?v=0.4.1';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const standalone=query.get('standalone')==='1';
+const nativeExperiment=!standalone&&query.get('native')==='1';
 const simulatedRead=standalone&&query.get('presentation')==='1';
 const KEY=standalone?'lectureVideoPlayer.v04preview':'lectureVideoPlayer.v1';
 const emptyTrack=()=>({name:'',cues:[]});
@@ -12,7 +13,23 @@ let primary=emptyTrack(),secondary=emptyTrack(), trackRequest={primary:0,seconda
 let player=null, playerGeneration=0, poll=null, apiPromise=null;
 let primaryIndex=makeIndex(),secondaryIndex=makeIndex(),hasStarted=false;
 let initialized=false, intersectionVisible=false, secondaryVisible=false, visibilityObserver=null;
-let captionLayout=null;
+let captionLayout=null,nativeBridge=null,nativeReady=false;
+function nativeStatus(msg){const el=$('native-status');if(!nativeExperiment||!el)return;el.textContent=msg;el.hidden=!msg;reflow()}
+async function configureNativeBridge(){
+  if(!nativeExperiment)return;
+  nativeStatus('ネイティブ操作実験：再生準備中');
+  if(!Office.context.requirements?.isSetSupported('PowerPointApi','1.3')){
+    nativeStatus('PowerPointApi 1.3 が利用できません');return;
+  }
+  const {NativeActionBridge,readNativeAction}=await import('./native-action-bridge.mjs?v=0.4.1');
+  nativeBridge=new NativeActionBridge({
+    read:readNativeAction,
+    canRun:()=>nativeReady&&mode==='read'&&!editing&&!document.hidden&&!$('viewer').hidden,
+    onCommand:command=>{if(command==='PLAY')player?.playVideo();else pausePlayer()},
+    onStatus:nativeStatus
+  });
+  nativeBridge.start();
+}
 function reflow(){captionLayout?.request()}
 const gate=new PresentationPlayback({
   play:()=>player?.playVideo(),
@@ -72,6 +89,7 @@ function syncEditUI(){
 function pausePlayer(){try{player?.pauseVideo?.()}catch{}}
 function destroyPlayer(){
   playerGeneration++;
+  nativeReady=false;nativeBridge?.reset();
   gate.reset();
   playbackNote();
   if(poll!==null){clearInterval(poll);poll=null}
@@ -156,15 +174,18 @@ async function mountPlayer(){
           if(poll!==null)clearInterval(poll);
           poll=setInterval(tick,200);
           tick();
+          nativeReady=true;nativeBridge?.reset();nativeBridge?.tick();
           gate.update({ready:true});refreshPlayback();
         },
         onAutoplayBlocked:()=>{
+          if(generation===playerGeneration&&nativeExperiment)nativeStatus('再生指示は受け取りましたが、ブラウザが再生を制限しています');
           if(generation===playerGeneration&&mode==='read'&&config?.autoplay)
             playbackNote('自動再生が制限されています。投影側で動画の再生を試してください。');
         },
         onStateChange:e=>{
           if(generation!==playerGeneration)return;
-          if(e?.data===1)playbackNote();
+          if(e?.data===1){playbackNote();if(nativeExperiment)nativeStatus('動画再生中');}
+          if(e?.data===2&&nativeExperiment)nativeStatus('動画一時停止中');
           tick();
         },
         onError:e=>{
@@ -256,7 +277,7 @@ $('config-form').addEventListener('submit',async(e)=>{
   try{
     const parsed=parseVideo($('video-url').value);
     const val=$('start').value.trim()?parseStart($('start').value):parsed.start;
-    const candidate=validateConfig({videoId:parsed.id,start:val,end:parseStart($('end').value,true),offset:Number($('offset').value||0),primary,secondary,
+    const candidate=validateConfig({version:3,videoId:parsed.id,start:val,end:parseStart($('end').value,true),offset:Number($('offset').value||0),primary,secondary,
       font:$('font').value,layout:$('layout').value,nativeCC:$('native-cc').checked,captionLanguage:$('cc-lang').value,
       showSecondary:$('show-secondary').checked,splitBilingual:$('split-bilingual').checked,
       secondaryScale:$('secondary-scale').value,captionColor:$('caption-color').value,captionOpacity:$('caption-opacity').value,autoplay:$('autoplay').checked});
@@ -271,6 +292,7 @@ function activateView(value){
   const next=String(value).toLowerCase()==='read'?'read':'edit';
   if(next===mode)return;
   mode=next;
+  nativeBridge?.reset();
   pausePlayer();syncEditUI();
   if(mode==='read'&&editing)showViewer();
   else if(mode==='edit'&&!config)showEditor();
@@ -298,12 +320,13 @@ async function boot(){
   }
   if(simulatedRead)mode='read';
   observeVisibility();
-  captionLayout=new CaptionLayout({stage:$('stage'),band:$('captions'),host:$('player-host'),primary:$('primary-caption'),secondary:$('secondary-caption'),status:[$('playback-note'),$('viewer-error')],getConfig:()=>config});
+  captionLayout=new CaptionLayout({stage:$('stage'),band:$('captions'),host:$('player-host'),primary:$('primary-caption'),secondary:$('secondary-caption'),status:[$('playback-note'),$('viewer-error'),...(nativeExperiment?[$('native-status')]:[])],getConfig:()=>config});
   let readError='';
   try{config=loadConfig()}catch(e){readError='保存済み設定を読み込めません：'+e.message}
   $('app').setAttribute('aria-busy','false');
   if(mode==='edit'&&!config){showEditor();if(readError)showError(readError)}else{showViewer();if(readError)viewerError(readError)}
+  configureNativeBridge().catch(e=>nativeStatus('接続エラー：'+e.message));
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pausePlayer();refreshPlayback()});
-window.addEventListener('pagehide',()=>{pausePlayer();gate.update({visible:false})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pausePlayer();nativeBridge?.reset()}refreshPlayback()});
+window.addEventListener('pagehide',()=>{pausePlayer();nativeBridge?.stop();gate.update({visible:false})});
 boot().catch(e=>{$('loading').textContent=e.message;$('app').setAttribute('aria-busy','false')});

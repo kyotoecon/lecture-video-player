@@ -127,13 +127,13 @@ export function validateConfig(c){
   if(end!==null&&end<=start)throw Error('終了時刻は開始時刻より後にしてください。');
   const offset=Number(c.offset??0);
   if(!Number.isFinite(offset)||Math.abs(offset)>60)throw Error('字幕補正は-60〜60秒で指定してください。');
-  const config={version:2,videoId:c.videoId,start:Math.floor(start),end:end===null?null:Math.ceil(end),
+  const config={version:3,videoId:c.videoId,start:Math.floor(start),end:end===null?null:Math.ceil(end),
     offset,primary:normalizeTrack(c.primary),secondary:normalizeTrack(c.secondary),font:['small','normal','large'].includes(c.font)?c.font:'normal',
     nativeCC:!!c.nativeCC,captionLanguage:['en','ja','default'].includes(c.captionLanguage)?c.captionLanguage:'default',
     layout:['thin','normal','roomy'].includes(c.layout)?c.layout:'normal',
     showSecondary:c.showSecondary!==false,
-    secondaryScale:['small','medium','large'].includes(c.secondaryScale)?c.secondaryScale:'small',
-    splitBilingual:c.splitBilingual===true,
+    secondaryScale:c.version===3&&['small','medium','large'].includes(c.secondaryScale)?c.secondaryScale:'medium',
+    splitBilingual:c.version===3?c.splitBilingual!==false:true,
     captionColor:['white','warm','yellow'].includes(c.captionColor)?c.captionColor:'white',
     captionOpacity:['light','medium','dark'].includes(c.captionOpacity)?c.captionOpacity:'medium',
     autoplay:c.autoplay===true};
@@ -154,21 +154,32 @@ export function buildEmbedURL(config,origin){
   return u.toString();
 }
 
-// A single bilingual file may have Japanese and Latin-script lines in either order.
-// Never delete ambiguous lines (including mixed-script lines); preserve the primary text.
-// A separately imported secondary file takes precedence over derived English lines.
+// Detect clearly separated Japanese and English lines. Do not treat a
+// single-language English file as a secondary track; preserve mixed lines.
+const japanese=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const englishLine=line=>!japanese.test(line)&&/[A-Za-z]/.test(line);
 export function resolveTracks(config){
-  if(!config.splitBilingual || config.secondary.cues.length) return {primary:config.primary,secondary:config.secondary};
+  if(!config.splitBilingual) return {primary:config.primary,secondary:config.secondary};
+  const groups=new Map();
+  for(const cue of config.primary.cues){
+    const key=cue.start+':'+cue.end;
+    const lines=groups.get(key)||[];
+    lines.push(...cue.text.split('\n').filter(line=>line.trim()));
+    groups.set(key,lines);
+  }
+  const bilingual=[...groups.values()].some(lines=>lines.some(line=>japanese.test(line))&&lines.some(englishLine));
+  if(!bilingual) return {primary:config.primary,secondary:config.secondary};
   const primary=[],secondary=[];
   for(const cue of config.primary.cues){
     const ja=[],en=[];
     for(const line of cue.text.split('\n')){
       if(!line.trim())continue;
-      if(!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(line)&&/[A-Za-z]/.test(line))en.push(line);
+      if(englishLine(line))en.push(line);
       else ja.push(line);
     }
     if(ja.length)primary.push({...cue,text:ja.join('\n')});
     if(en.length)secondary.push({...cue,text:en.join('\n')});
   }
-  return {primary:{name:config.primary.name,cues:primary},secondary:{name:config.primary.name,cues:secondary}};
+  return {primary:{name:config.primary.name,cues:primary},
+    secondary:config.secondary.cues.length?config.secondary:{name:config.primary.name,cues:secondary}};
 }

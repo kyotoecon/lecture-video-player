@@ -4,7 +4,7 @@
 #player-host{align-items:flex-end;overflow:hidden}
 #player-host iframe{width:var(--player-width,100%);height:var(--player-height,100%);aspect-ratio:auto;flex:none}
 #captions{
-  --caption-size:16px;--secondary-scale:.55;--caption-color:#fff;--caption-bg-alpha:.6;
+  --caption-size:16px;--secondary-scale:.45;--caption-color:#fff;--caption-bg-alpha:.6;
   flex:0 0 auto;min-height:0;height:64px;
   background:transparent;color:var(--caption-color);
   display:flex;flex-direction:column;justify-content:center;align-items:center;
@@ -15,8 +15,9 @@
   scrollbar-width:thin;
 }
 #captions.overflowing{justify-content:flex-start}
-#captions.secondary-medium{--secondary-scale:.7}
-#captions.secondary-large{--secondary-scale:.85}
+#captions.secondary-small{--secondary-scale:.4}
+#captions.secondary-medium{--secondary-scale:.45}
+#captions.secondary-large{--secondary-scale:.5}
 #captions.color-warm{--caption-color:#fff2dc}
 #captions.color-yellow{--caption-color:#ffe995}
 #captions.opacity-light{--caption-bg-alpha:.35}
@@ -28,8 +29,10 @@
   text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 2px #000;
 }
 #primary-caption{font-weight:550}
-#secondary-caption{font-size:max(8px,calc(1em * var(--secondary-scale)));font-weight:400}
+#secondary-caption{font-size:calc(1em * var(--secondary-scale));font-weight:400;text-shadow:0 1px 2px #000,-.5px -.5px 0 #000,.5px .5px 0 #000}
 #primary-caption:empty,#secondary-caption:empty{display:none}
 #playback-note{margin:0;padding:5px 8px;background:#282828;color:#eee;flex:none;font-size:12px;text-align:center}
 #edit-bar #view-info{flex:1;min-width:0}
 #viewer-error{flex:none;margin:0;background:#44201f;color:#fff;padding:6px 10px;text-align:center;font-size:12px;white-space:pre-wrap}#player-empty button{margin-top:8px}@media(max-width:420px){#editor{padding:12px}.grid2{grid-template-columns:1fr}.file-state{margin-bottom:8px}.buttons{flex-direction:column}}
+
+#native-status{font-size:12px;line-height:1.3;padding:4px 8px;text-align:center;flex:none;margin:0;color:#d2f4e3;background:#17352b;overflow-wrap:anywhere}
