@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字幕レイアウトの検証 v0.4</title>
+<link rel="stylesheet" href="v04-style.css?v=0.4.0">
+<style>
+body{background:#f6f7f4}main{max-width:1000px;margin:auto;padding:14px}h1{font-size:20px;margin:0 0 6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#stage{height:var(--sample-height,auto);width:100%;aspect-ratio:16/9;flex:none;overflow:hidden;max-height:none}
+#player-host .sample-frame{width:var(--player-width,100%);height:var(--player-height,100%);flex:none;background:linear-gradient(140deg,#21333f,#3a5356);display:grid;place-items:center;color:#e4edf0;font-size:13px}
+.controls select{width:auto}.controls input{width:auto}#measure{font:12px ui-monospace,monospace;color:#56615c}
+</style>
+</head>
+<body><main><h1>字幕レイアウトの検証 v0.4</h1>
+<p>模擬映像を使用しています。動画や翻訳サービスへの通信はありません。</p>
+<div class="controls">
+<label for="cue">字幕の長さ</label><select id="cue"><option value="short">通常</option><option value="long" selected>長文</option><option value="verylong">非常に長い</option></select>
+<label for="font">サイズ</label><select id="font"><option value="small">小さめ</option><option value="normal" selected>標準</option><option value="large">大きめ</option></select>
+<label for="layout">字幕領域</label><select id="layout"><option value="thin">コンパクト</option><option value="normal" selected>標準</option><option value="roomy">余裕あり</option></select>
+<label for="english"><input id="english" type="checkbox" checked> 英語字幕</label>
+<label for="opacity">背景</label><select id="opacity"><option value="light">35%</option><option value="medium" selected>60%</option><option value="dark">85%</option></select>
+</div>
+<div id="stage">
+<div id="player-area"><div id="player-host"><div class="sample-frame">映像領域（模擬）</div></div></div>
+<div id="captions"><div id="secondary-caption"></div><div id="primary-caption"></div></div>
+</div>
+<p id="measure" role="status"></p>
+</main><script type="module" src="caption-preview.mjs?v=0.4.0"></script></body>
+</html>

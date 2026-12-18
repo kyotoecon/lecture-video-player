@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>YouTube字幕拡張機能の比較テスト</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",Meiryo,sans-serif;color:#1c2530;background:#f3f5f7}*{box-sizing:border-box}
+body{margin:0}main{max-width:920px;margin:30px auto;padding:16px}h1{font-size:25px;margin:0 0 8px}p,li{font-size:14px;line-height:1.6}form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}input{font:inherit;flex:1;min-width:180px;padding:10px;border:1px solid #9da7b0;border-radius:5px}button,a.action{font:inherit;padding:10px 14px;background:#25364a;color:white;border:0;border-radius:5px;text-decoration:none;cursor:pointer}a.action{background:#e2e7ec;color:#25364a;display:inline-block}#frame{aspect-ratio:16/9;background:#111;width:100%;margin:14px 0;border:0;display:block}#frame iframe{width:100%;height:100%;border:0;display:block}#error{color:#9e2222}small{font-size:12px;color:#55616d}
+</style>
+</head>
+<body><main>
+<h1>Chrome翻訳字幕の比較テスト</h1>
+<p>同じ動画を通常のYouTubeページと埋め込みプレーヤーで比較します。字幕ファイルは不要です。</p>
+<form id="form"><input id="video" type="text" aria-label="YouTube URL" required value="https://www.youtube.com/watch?v=EWX0bbGAd0k"><button type="submit">埋め込みを表示</button><a id="watch" class="action" target="_blank" rel="noopener">通常のYouTubeページ</a></form>
+<p id="error" role="alert"></p>
+<div id="frame" aria-label="YouTube iframe"></div>
+<ol>
+<li>通常のYouTubeページでImmersive Translateの日英字幕が出ることを確認。</li>
+<li>拡張機能を有効にしたまま、このページの動画を再生。YouTubeのCCもオンにしてください。</li>
+<li>翻訳字幕や拡張機能の専用アイコンが出ない場合は、このページを再読み込みして再確認。</li>
+<li>Language Reactorも試す場合は、Immersive Translateの字幕機能を一時停止し、別々に比較してください。</li>
+</ol>
+<p><small>このページはYouTube公式プレーヤーのみを表示します。独自の字幕表示、Office.js、画面転送、AI翻訳処理はありません。拡張機能の動作判定は、実際に日本語字幕が表示されるかを目で確認してください。</small></p>
+</main><script type="module" src="browser-check.mjs?v=1"></script></body>
+</html>

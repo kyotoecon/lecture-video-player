@@ -1,0 +1,35 @@
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",Meiryo,sans-serif;color:#24322d;background:#f6f7f4;font-size:14px;line-height:1.45;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body,#app{margin:0;width:100%;height:100%}button,input,select{font:inherit}button{border:1px solid #becac3;border-radius:6px;background:#fff;color:#234b40;font-weight:600;padding:7px 11px;cursor:pointer}button:hover{background:#edf2ef}button:disabled{opacity:.5;cursor:wait}button.primary{background:#185f50;color:white;border-color:#185f50}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #19816a;outline-offset:2px}.loading{padding:24px;color:#5c6a63}#editor{height:100%;overflow:auto;padding:18px;max-width:1000px;margin:auto}header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:16px}h1{font-size:22px;line-height:1.15;margin:0 0 4px;letter-spacing:-.025em}p{margin:0 0 12px}header p{font-size:12px;color:#6c7871;margin:0}label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}input:not([type=checkbox]),select{width:100%;min-width:0;padding:8px 10px;border:1px solid #c5cfc8;border-radius:5px;background:white;color:#20332d}input[type=file]{padding:6px;font-size:12px}#video-url{margin-bottom:13px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.file-state{display:flex;justify-content:space-between;align-items:center;margin:4px 0 13px;gap:8px}.file-state small{color:#66776e;overflow-wrap:anywhere}.file-state button{padding:3px 8px;font-size:11px}.check{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:10px}.hint{font-size:12px;color:#5f6d65}.buttons{display:flex;gap:8px;flex-wrap:wrap}#editor-error{color:#b42d25;font-size:13px;margin-top:10px;white-space:pre-wrap}#viewer{height:100%;width:100%;background:black;color:#fff;display:flex;flex-direction:column;overflow:hidden}#edit-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6f7f4;color:#26332e;padding:5px 9px;font-size:11px;min-height:34px}#edit-bar button{padding:3px 10px;font-size:12px}#stage{display:flex;flex:1;min-height:0;flex-direction:column;background:#060606;position:relative}#player-area{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;position:relative}#player-host{width:100%;height:100%;display:flex;align-items:center;justify-content:center}#player-host iframe{border:0;display:block;width:100%;height:100%;aspect-ratio:16/9}#player-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;white-space:pre-wrap;color:#eee}/* The player and captions share one stage. Captions never cover any part
+   of the embedded YouTube frame, including its controls. */
+#player-host{align-items:flex-end;overflow:hidden}
+#player-host iframe{width:var(--player-width,100%);height:var(--player-height,100%);aspect-ratio:auto;flex:none}
+#captions{
+  --caption-size:16px;--secondary-scale:.55;--caption-color:#fff;--caption-bg-alpha:.6;
+  flex:0 0 auto;min-height:0;height:64px;
+  background:transparent;color:var(--caption-color);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:3px clamp(5px,1.2vw,16px) 5px;gap:2px;text-align:center;
+  overflow-y:auto;overflow-x:hidden;
+  font-size:var(--caption-size);line-height:1.16;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
+  scrollbar-width:thin;
+}
+#captions.overflowing{justify-content:flex-start}
+#captions.secondary-medium{--secondary-scale:.7}
+#captions.secondary-large{--secondary-scale:.85}
+#captions.color-warm{--caption-color:#fff2dc}
+#captions.color-yellow{--caption-color:#ffe995}
+#captions.opacity-light{--caption-bg-alpha:.35}
+#captions.opacity-dark{--caption-bg-alpha:.85}
+#primary-caption,#secondary-caption{
+  flex:none;max-width:100%;width:fit-content;padding:.12em .45em;
+  border-radius:2px;background:rgba(74,74,74,var(--caption-bg-alpha));
+  color:var(--caption-color);
+  text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 2px #000;
+}
+#primary-caption{font-weight:550}
+#secondary-caption{font-size:max(8px,calc(1em * var(--secondary-scale)));font-weight:400}
+#primary-caption:empty,#secondary-caption:empty{display:none}
+#playback-note{margin:0;padding:5px 8px;background:#282828;color:#eee;flex:none;font-size:12px;text-align:center}
+#edit-bar #view-info{flex:1;min-width:0}
+#viewer-error{flex:none;margin:0;background:#44201f;color:#fff;padding:6px 10px;text-align:center;font-size:12px;white-space:pre-wrap}#player-empty button{margin-top:8px}@media(max-width:420px){#editor{padding:12px}.grid2{grid-template-columns:1fr}.file-state{margin-bottom:8px}.buttons{flex-direction:column}}
