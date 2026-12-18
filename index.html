@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lecture Video Player</title>
+<link rel="stylesheet" href="style.css?v=0.3">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+<div id="app" aria-busy="true">
+  <div id="loading" class="loading">Lecture Video Player を読み込み中…</div>
+  <section id="editor" hidden>
+    <header><div><h1>Lecture Video Player</h1><p id="context-label">動画を設定</p></div><button id="cancel" type="button" hidden>キャンセル</button></header>
+    <form id="config-form">
+      <label for="video-url">YouTube URL / 動画ID</label><input id="video-url" type="text" placeholder="https://www.youtube.com/watch?v=…" required>
+      <div class="grid2">
+        <div><label for="start">開始時刻（任意）</label><input id="start" placeholder="例：1:30"></div>
+        <div><label for="end">終了時刻（任意）</label><input id="end" placeholder="例：3:00"></div>
+      </div>
+      <label for="primary-file">字幕ファイル（日本語または日英併記）</label>
+      <input id="primary-file" type="file" accept=".srt,.vtt,.ass,.ssa,text/plain,text/vtt"><div class="file-state"><small id="primary-status">未選択</small><button id="clear-primary" type="button">解除</button></div>
+      <label for="secondary-file">第2字幕（原語など・任意）</label>
+      <input id="secondary-file" type="file" accept=".srt,.vtt,.ass,.ssa,text/plain,text/vtt"><div class="file-state"><small id="secondary-status">未選択</small><button id="clear-secondary" type="button">解除</button></div>
+      <div class="grid2">
+        <div><label for="font">字幕サイズ</label><select id="font"><option value="normal">標準</option><option value="large">大きい</option><option value="small">小さい</option></select></div>
+        <div><label for="offset">字幕の遅延補正（秒）</label><input id="offset" type="number" min="-60" max="60" step="0.1" value="0"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="layout">字幕領域</label><select id="layout"><option value="normal">標準・コンパクト</option><option value="thin">最小（短い字幕用）</option><option value="roomy">余裕（長い字幕用）</option></select></div>
+        <div><label for="cc-lang">YouTube標準字幕の希望言語</label><select id="cc-lang"><option value="default">既定</option><option value="en">英語</option><option value="ja">日本語</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label for="secondary-scale">英語・第2字幕の大きさ</label><select id="secondary-scale"><option value="small">小（55%）</option><option value="medium" selected>標準（70%）</option><option value="large">大（85%）</option></select></div>
+        <div><label for="caption-color">字幕の文字色</label><select id="caption-color"><option value="white">白</option><option value="warm">温白色</option><option value="yellow">淡黄色</option></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="show-secondary" checked>英語・第2字幕を表示する</label>
+      <label class="check"><input type="checkbox" id="split-bilingual">日英併記1ファイルを言語別に分ける（日本語・英語が別行の場合）</label>
+      <label class="check"><input type="checkbox" id="autoplay">スライド表示時に自動再生を試す（発表者ツール向け・試験機能）</label>
+      <label class="check"><input type="checkbox" id="native-cc">YouTube標準字幕も最初から表示する</label>
+      <p class="hint">SRT・WebVTT・ASSに対応。ダウンロードした日英併記字幕は1ファイルで指定できます。別字幕は動画プレイヤーの下に表示します。字幕は外部サービスへ送信されません。自動再生はPowerPointまたはブラウザ側で制限される場合があります。</p>
+      <div class="buttons"><button type="submit" id="save" class="primary">設定を保存してプレビュー</button><button id="demo" type="button">同期テスト字幕を入れる</button></div>
+    </form>
+    <p id="editor-error" role="alert"></p>
+  </section>
+  <section id="viewer" hidden>
+    <div id="edit-bar" hidden><span id="view-info"></span><button id="edit" type="button">設定</button></div>
+    <div id="stage">
+      <div id="player-area"><div id="player-host"></div><div id="player-empty" hidden></div></div>
+      <div id="captions" hidden><div id="secondary-caption" hidden></div><div id="primary-caption" hidden></div></div>
+      <p id="playback-note" role="status" hidden></p><p id="viewer-error" role="alert" hidden></p>
+    </div>
+  </section>
+</div>
+<script type="module" src="app.mjs?v=0.3"></script>
+</body></html>
